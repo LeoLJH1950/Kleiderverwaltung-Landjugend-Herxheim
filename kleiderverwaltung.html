@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Landjugend Herxheim – Kleiderverwaltung</title>
+
+    <style>
+        :root {
+            --blau: #0077cc;
+            --gruen: #3cb043;
+            --weiss: #ffffff;
+            --hellgrau: #f5f5f5;
+            --dunkel: #333;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: var(--hellgrau);
+        }
+
+        /* Passwort-Overlay */
+        #passwortOverlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        #passwortBox {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 350px;
+            text-align: center;
+        }
+
+        #passwortBox input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            font-size: 1rem;
+        }
+
+        #passwortBox button {
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: var(--blau);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+        }
+
+        header {
+            background: linear-gradient(90deg, var(--blau), var(--gruen));
+            color: var(--weiss);
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 20px auto;
+            background: var(--weiss);
+            padding: 20px 25px 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            border-left: 6px solid var(--gruen);
+            padding-left: 10px;
+        }
+
+        form {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input, select {
+            padding: 6px;
+            width: 100%;
+        }
+
+        button.primary {
+            background: var(--blau);
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 4px;
+        }
+
+        button.small {
+            padding: 6px 10px;
+            font-size: 0.8rem;
+        }
+
+        button.secondary {
+            background: var(--gruen);
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 4px;
+        }
+
+        button.danger {
+            background: #dc3545;
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 4px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: var(--blau);
+            color: white;
+            padding: 8px;
+        }
+
+        td {
+            padding: 6px;
+            border: 1px solid #ddd;
+        }
+
+        .low-stock {
+            background: #fff3cd;
+        }
+
+        /* Popup */
+        #popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #popupContent {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 350px;
+        }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+            form {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            table, thead, tbody, th, td, tr {
+                display: block;
+            }
+
+            tr {
+                margin-bottom: 15px;
+                background: white;
+                padding: 10px;
+                border-radius: 8px;
+            }
+
+            td {
+                border: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Passwortschutz -->
+<div id="passwortOverlay">
+    <div id="passwortBox">
+        <h2>Passwort eingeben</h2>
+        <input type="password" id="pwInput" placeholder="Passwort">
+        <button onclick="checkPasswort()">Weiter</button>
+        <p id="pwFehler" style="color:red; display:none;">Falsches Passwort</p>
+    </div>
+</div>
+
+<script>
+    const PASSWORT = "LJH1950";
+
+    function checkPasswort() {
+        const eingabe = document.getElementById("pwInput").value;
+        if (eingabe === PASSWORT) {
+            document.getElementById("passwortOverlay").style.display = "none";
+        } else {
+            document.getElementById("pwFehler").style.display = "block";
+        }
+    }
+</script>
+
+<header>
+    <h1>Landjugend Herxheim – Kleiderverwaltung</h1>
+</header>
+
+<div class="container">
+    <h2>Neuen Artikel hinzufügen</h2>
+    <form id="addForm">
+        <div>
+            <label>Artikelname</label>
+            <input type="text" id="name" required>
+        </div>
+        <div>
+            <label>Kategorie</label>
+            <select id="kategorie">
+                <option>Damen</option>
+                <option>Herren</option>
+                <option>Unisex</option>
+                <option>Kinder</option>
+            </select>
+        </div>
+        <div>
+            <label>Größe</label>
+            <input type="text" id="groesse" required>
+        </div>
+        <div>
+            <label>Bestand</label>
+            <input type="number" id="bestand" min="0" value="0" required>
+        </div>
+        <div>
+            <button class="primary" type="submit">Hinzufügen</button>
+        </div>
+    </form>
+
+    <h2>Bestand</h2>
+    <table id="artikelTabelle">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Artikel</th>
+                <th>Kategorie</th>
+                <th>Größe</th>
+                <th>Bestand</th>
+                <th>Aktionen</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <h2>Offene Zahlungen</h2>
+    <div id="offeneListe"></div>
+
+    <button id="resetAll" class="danger">Alle Daten löschen</button>
+</div>
+
+<!-- Popup -->
+<div id="popup">
+    <div id="popupContent">
+        <h3>Offene Zahlung erfassen</h3>
+        <label>Name</label>
+        <input type="text" id="popupName">
+
+        <label>Betrag (€)</label>
+        <input type="number" id="popupBetrag" step="0.01">
+
+        <br><br>
+        <button id="popupSave" class="primary">Speichern</button>
+        <button id="popupCancel" class="secondary">Abbrechen</button>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = "kleiderverwaltung_v3";
+    let artikelListe = [];
+    let offeneZahlungen = [];
+    let aktuellerArtikelID = null;
+
+    function ladeDaten() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+            const data = JSON.parse(raw);
+            artikelListe = data.artikel || [];
+            offeneZahlungen = data.offen || [];
+        }
+    }
+
+    function speichereDaten() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            artikel: artikelListe,
+            offen: offeneZahlungen
+        }));
+    }
+
+    function renderOffene() {
+        const div = document.getElementById("offeneListe");
+        div.innerHTML = "";
+
+        if (offeneZahlungen.length === 0) {
+            div.innerHTML = "<p>Keine offenen Zahlungen.</p>";
+            return;
+        }
+
+        offeneZahlungen.forEach((eintrag, i) => {
+            const d = document.createElement("div");
+            d.style.padding = "10px";
+            d.style.borderBottom = "1px solid #ccc";
+
+            d.innerHTML = `
+                <strong>${eintrag.name}</strong> – ${eintrag.artikel} (${eintrag.groesse})  
+                <br>Betrag: <strong>${eintrag.betrag} €</strong>
+                <br>
+                <button class="secondary small" data-id="${i}" data-action="bezahlt">Als bezahlt markieren</button>
+            `;
+
+            div.appendChild(d);
+        });
+    }
+
+    function renderTabelle() {
+        const tbody = document.querySelector("#artikelTabelle tbody");
+        tbody.innerHTML = "";
+
+        artikelListe.forEach((a, index) => {
+            const tr = document.createElement("tr");
+            if (a.bestand <= 3) tr.classList.add("low-stock");
+
+            tr.innerHTML = `
+                <td>${index + 1}</td>
+                <td>${a.name}</td>
+                <td>${a.kategorie}</td>
+                <td>${a.groesse}</td>
+                <td>${a.bestand}</td>
+                <td>
+                    <button class="small primary" data-action="plus" data-id="${a.id}">+1</button>
+                    <button class="small secondary" data-action="minus" data-id="${a.id}">-1</button>
+                    <button class="small danger" data-action="delete" data-id="${a.id}">Löschen</button>
+                </td>
+            `;
+
+            tbody.appendChild(tr);
+        });
+    }
+
+    function addArtikel(name, kategorie, groesse, bestand) {
+        artikelListe.push({
+            id: Date.now().toString(),
+            name, kategorie, groesse, bestand
+        });
+        speichereDaten();
+        renderTabelle();
+    }
+
+    function updateBestand(id, delta) {
+        const artikel = artikelListe.find(a => a.id === id);
+        if (!artikel) return;
+
+        if (delta === -1) {
+            aktuellerArtikelID = id;
+            document.getElementById("popup").style.display = "flex";
+            return;
+        }
+
+        artikel.bestand += delta;
+        speichereDaten();
+        renderTabelle();
+    }
+
+    function offeneSpeichern(name, betrag) {
+        const artikel = artikelListe.find(a => a.id === aktuellerArtikelID);
+        artikel.bestand -= 1;
+
+        offeneZahlungen.push({
+            name,
+            betrag,
+            artikel: artikel.name,
+            groesse: artikel.groesse
+        });
+
+        speichereDaten();
+        renderTabelle();
+        renderOffene();
+    }
+
+    document.getElementById("popupSave").onclick = () => {
+        const name = document.getElementById("popupName").value.trim();
+        const betrag = document.getElementById("popupBetrag").value.trim();
+
+        if (!name || !betrag) {
+            alert("Bitte Name und Betrag eingeben.");
+            return;
+        }
+
+        offeneSpeichern(name, betrag);
+        document.getElementById("popup").style.display = "none";
+        document.getElementById("popupName").value = "";
+        document.getElementById("popupBetrag").value = "";
+    };
+
+    document.getElementById("popupCancel").onclick = () => {
+        document.getElementById("popup").style.display = "none";
+    };
+
+    document.querySelector("#artikelTabelle tbody").addEventListener("click", e => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+
+        if (action === "plus") updateBestand(id, +1);
+        if (action === "minus") updateBestand(id, -1);
+        if (action === "delete") {
+            artikelListe = artikelListe.filter(a => a.id !== id);
+            speichereDaten();
+            renderTabelle();
+        }
+    });
+
+    document.getElementById("offeneListe").addEventListener("click", e => {
+        const btn = e.target.closest("button");
+        if (!btn) return;
+
+        if (btn.dataset.action === "bezahlt") {
+            offeneZahlungen.splice(btn.dataset.id, 1);
+            speichereDaten();
+            renderOffene();
+        }
+    });
+
+    document.getElementById("addForm").addEventListener("submit", e => {
+        e.preventDefault();
+        addArtikel(
+            document.getElementById("name").value,
+            document.getElementById("kategorie").value,
+            document.getElementById("groesse").value,
+            parseInt(document.getElementById("bestand").value)
+        );
+        e.target.reset();
+    });
+
+    document.getElementById("resetAll").onclick = () => {
+        if (confirm("Wirklich ALLE Daten löschen?")) {
+            artikelListe = [];
+            offeneZahlungen = [];
+            speichereDaten();
+            renderTabelle();
+            renderOffene();
+        }
+    };
+
+    ladeDaten();
+    renderTabelle();
+    renderOffene();
+</script>
+
+</body>
+</html>
+
+
+
+
